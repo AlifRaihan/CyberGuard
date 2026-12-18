@@ -1,5 +1,3 @@
-"""Tests for password input validation."""
-
 import unittest
 
 import validation
@@ -31,7 +29,7 @@ class ValidatePasswordTests(unittest.TestCase):
 
     def test_non_text_is_rejected(self):
         with self.assertRaises(ValidationError):
-            validate_password(12345)  # type: ignore[arg-type]
+            validate_password(12345)
 
 
 if __name__ == "__main__":

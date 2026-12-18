@@ -1,5 +1,3 @@
-"""Tests for Phase 1: the menu dispatch table and its behavior."""
-
 import io
 import unittest
 from contextlib import redirect_stdout
@@ -8,7 +6,6 @@ import main as cyberguard
 
 
 class HandleChoiceTests(unittest.TestCase):
-    """handle_choice decides what happens for every menu key."""
 
     def run_choice(self, choice: str) -> tuple[bool, str]:
         buffer = io.StringIO()
@@ -33,7 +30,6 @@ class HandleChoiceTests(unittest.TestCase):
 
 
 class MenuTests(unittest.TestCase):
-    """The printed menu must always match the ACTIONS table."""
 
     def test_menu_lists_every_action(self):
         buffer = io.StringIO()

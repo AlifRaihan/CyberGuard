@@ -1,5 +1,3 @@
-"""Detection of common / weak passwords."""
-
 COMMON_PASSWORDS = frozenset({
     "123456", "123456789", "12345678", "1234567", "1234567890",
     "password", "qwerty", "abc123", "111111", "123123", "admin",
@@ -25,8 +23,8 @@ _TRAILING_JUNK = "0123456789!@#$%^&*._-"
 def is_common(password: str) -> bool:
     lowered = password.lower()
     normalized = _normalize(password)
-    # Strip padding *before* normalizing too: in 'P@ssw0rd123!' the
-    # digits would otherwise become letters and hide the suffix.
+
+
     candidates = (
         lowered,
         normalized,

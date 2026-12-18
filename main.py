@@ -1,13 +1,3 @@
-#!/usr/bin/env python3
-"""CyberGuard - password security analysis tool.
-
-Phase 1: project skeleton and main menu.
-
-Design rule: the menu only knows *what* the app can do. Every
-security feature lives in its own module added in later phases,
-so each phase stays small, readable and testable on its own.
-"""
-
 import getpass
 from typing import Callable, Optional
 
@@ -20,22 +10,16 @@ from validation import ValidationError, validate_password
 APP_NAME = "CyberGuard"
 VERSION = "0.1.0"
 
-# An action is a function with no arguments and no return value.
-# None means "exit the application".
+
+
 Action = Optional[Callable[[], None]]
 
 
 def clear_screen() -> None:
-    """Clear the terminal with an ANSI escape code (works in Termux)."""
     print("\033[2J\033[H", end="")
 
 
 def read_password() -> Optional[str]:
-    """Prompt for a password (hidden input) and validate it.
-
-    Returns the password, or None when the user cancels or the
-    input is invalid. getpass keeps the password off the screen.
-    """
     try:
         raw = getpass.getpass("\nEnter the password to analyze: ")
     except (KeyboardInterrupt, EOFError):
@@ -49,7 +33,6 @@ def read_password() -> Optional[str]:
 
 
 def analyze_password() -> None:
-    """Read a password, analyze it, print a report."""
     password = read_password()
     if password is None:
         return
@@ -59,7 +42,6 @@ def analyze_password() -> None:
 
 
 def show_report(report: Analysis) -> None:
-    """Print an Analysis result as a readable terminal report."""
     chars = report.characteristics
     print("\n" + "=" * 36)
     print("   ANALYSIS RESULT")
@@ -84,7 +66,6 @@ def show_report(report: Analysis) -> None:
 
 
 def generate_password() -> None:
-    """Ask for options, then generate one secure password."""
     try:
         try:
             raw = input(
@@ -116,12 +97,10 @@ def generate_password() -> None:
 
 
 def _ask_yes(prompt: str) -> bool:
-    """Read a yes/no answer; empty means yes."""
     return input(prompt).strip().lower() not in ("n", "no")
 
 
 def show_history() -> None:
-    """Display stored analysis records (metadata only)."""
     entries = load_history()
     if not entries:
         print("\nNo history yet. Analyze a password first.")
@@ -146,7 +125,6 @@ def show_history() -> None:
 
 
 def show_about() -> None:
-    """Print short information about the application."""
     print(f"\n{APP_NAME} v{VERSION}")
     print("A terminal password security tool.")
     print("Built with Python and the standard library.")
@@ -154,9 +132,9 @@ def show_about() -> None:
     print("History stores analysis metadata only.")
 
 
-# Single source of truth for the menu: key -> (label, action).
-# The menu display and the dispatch logic both read this table,
-# so they can never drift out of sync.
+
+
+
 ACTIONS: dict[str, tuple[str, Action]] = {
     "1": ("Analyze a password", analyze_password),
     "2": ("Generate a password", generate_password),
@@ -167,7 +145,6 @@ ACTIONS: dict[str, tuple[str, Action]] = {
 
 
 def show_menu() -> None:
-    """Print the main menu (order follows the ACTIONS table)."""
     print("=" * 36)
     print(f"   {APP_NAME}  v{VERSION}")
     print("=" * 36)
@@ -177,12 +154,6 @@ def show_menu() -> None:
 
 
 def handle_choice(choice: str) -> bool:
-    """Run the action for `choice`.
-
-    Returns False when the application should exit, True otherwise.
-    Keeping this decision in one place makes the loop trivial and
-    the behavior easy to unit-test without a real terminal.
-    """
     entry = ACTIONS.get(choice)
     if entry is None:
         print("\nInvalid choice. Enter a number from 1 to 5.")
@@ -198,7 +169,6 @@ def handle_choice(choice: str) -> bool:
 
 
 def main() -> None:
-    """Main loop: show the menu, read a choice, run the action."""
     try:
         while True:
             clear_screen()
@@ -208,7 +178,7 @@ def main() -> None:
                 break
             input("\nPress Enter to return to the menu...")
     except (KeyboardInterrupt, EOFError):
-        # Ctrl+C or Ctrl+D: exit cleanly instead of a traceback.
+
         print("\n\nCancelled. Leaving CyberGuard.")
 
 

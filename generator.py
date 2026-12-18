@@ -1,10 +1,3 @@
-"""Secure password generation using the `secrets` module.
-
-`random` is predictable (its state can be reconstructed from
-enough output), so it must never be used for passwords. `secrets`
-pulls from the OS cryptographic random source instead.
-"""
-
 import secrets
 import string
 
@@ -24,11 +17,6 @@ def generate_password(
     use_digits: bool = True,
     use_symbols: bool = True,
 ) -> str:
-    """Generate a random password of `length` characters.
-
-    At least one character from every enabled group is guaranteed,
-    so the result always satisfies the options the caller asked for.
-    """
     if not MIN_LENGTH <= length <= MAX_LENGTH:
         raise ValueError(f"Length must be {MIN_LENGTH}-{MAX_LENGTH}.")
 
@@ -48,9 +36,9 @@ def generate_password(
         raise ValueError("Length is too short for the chosen groups.")
 
     alphabet = "".join(groups)
-    # One guaranteed character per enabled group, then fill up...
+
     chars = [secrets.choice(group) for group in groups]
     chars += [secrets.choice(alphabet) for _ in range(length - len(chars))]
-    # ...and shuffle so the guaranteed ones are not always first.
+
     secrets.SystemRandom().shuffle(chars)
     return "".join(chars)

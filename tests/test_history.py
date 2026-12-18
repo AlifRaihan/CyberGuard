@@ -1,5 +1,3 @@
-"""Tests for the JSON history (metadata only, never plaintext)."""
-
 import json
 import tempfile
 import unittest

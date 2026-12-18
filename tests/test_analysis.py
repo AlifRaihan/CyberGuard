@@ -1,5 +1,3 @@
-"""Tests for characteristics, entropy, scoring and recommendations."""
-
 import unittest
 
 import analysis

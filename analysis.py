@@ -1,26 +1,18 @@
-"""Password analysis: characteristics, entropy, score, advice.
-
-Only aggregate numbers leave this module: the plaintext password is
-never returned inside an Analysis object, so callers that persist
-results (the history module) cannot accidentally store it.
-"""
-
 import math
 from dataclasses import dataclass
 
 from common import is_common
 
-# Approximate size of each character pool used for entropy.
+
 LOWER_POOL = 26
 UPPER_POOL = 26
 DIGIT_POOL = 10
-SYMBOL_POOL = 33  # 32 ASCII punctuation marks + space
-UNICODE_EXTRA = 100  # rough allowance for non-ASCII letters/symbols
+SYMBOL_POOL = 33
+UNICODE_EXTRA = 100
 
 
 @dataclass(frozen=True)
 class Characteristics:
-    """Simple yes/no facts about a password."""
 
     length: int
     has_lower: bool
@@ -33,7 +25,6 @@ class Characteristics:
 
     @property
     def variety(self) -> int:
-        """How many of the four character classes are present."""
         return sum(
             (self.has_lower, self.has_upper, self.has_digit, self.has_symbol)
         )
@@ -41,7 +32,6 @@ class Characteristics:
 
 @dataclass(frozen=True)
 class Analysis:
-    """The complete result of analyzing one password (no plaintext)."""
 
     characteristics: Characteristics
     entropy_bits: float
@@ -52,7 +42,6 @@ class Analysis:
 
 
 def _has_repeated_run(password: str) -> bool:
-    """True if the same character appears 3+ times in a row."""
     run = 1
     for previous, current in zip(password, password[1:]):
         run = run + 1 if current == previous else 1
@@ -62,7 +51,6 @@ def _has_repeated_run(password: str) -> bool:
 
 
 def _has_sequential_run(password: str, size: int = 3) -> bool:
-    """True for ascending/descending runs like 'abc', '321' (case-blind)."""
     lowered = password.lower()
     for start in range(len(lowered) - size + 1):
         chunk = lowered[start : start + size]
@@ -73,7 +61,6 @@ def _has_sequential_run(password: str, size: int = 3) -> bool:
 
 
 def detect_characteristics(password: str) -> Characteristics:
-    """Inspect which character classes and patterns are present."""
     return Characteristics(
         length=len(password),
         has_lower=any(char.islower() for char in password),
@@ -87,7 +74,6 @@ def detect_characteristics(password: str) -> Characteristics:
 
 
 def estimate_charset_size(password: str) -> int:
-    """Approximate how many characters an attacker must consider."""
     size = 0
     if any(char.islower() for char in password):
         size += LOWER_POOL
@@ -103,12 +89,6 @@ def estimate_charset_size(password: str) -> int:
 
 
 def estimate_entropy(password: str) -> float:
-    """Classic entropy estimate: length * log2(pool size).
-
-    It assumes the password is random. A dictionary word scores high
-    even though it is weak, which is why the common-password check
-    (phase 8) exists as a separate signal.
-    """
     pool = estimate_charset_size(password)
     if pool <= 1 or not password:
         return 0.0
@@ -116,7 +96,6 @@ def estimate_entropy(password: str) -> float:
 
 
 def _score(characteristics: Characteristics, common: bool = False) -> int:
-    """Heuristic 0-100 score from length, variety and patterns."""
     length = characteristics.length
     if length < 8:
         score = 10
@@ -139,7 +118,7 @@ def _score(characteristics: Characteristics, common: bool = False) -> int:
     if characteristics.variety == 1:
         score -= 10
     if common:
-        # A common password is guessable no matter how long it looks.
+
         score = min(score, 15)
     return max(0, min(100, score))
 
@@ -190,7 +169,6 @@ def _recommendations(
 
 
 def analyze(password: str) -> Analysis:
-    """Run every available check on `password` and bundle the result."""
     characteristics = detect_characteristics(password)
     entropy = estimate_entropy(password)
     common = is_common(password)
